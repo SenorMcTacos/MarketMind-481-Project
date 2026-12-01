@@ -1,5 +1,16 @@
 # Decisions
 
+## December 1, 2026 — NBA-only December 8 release
+
+The team narrowed the course release to NBA and Kalshi. Ship pregame NBA
+winner forecasts from an Elo baseline using NBA results, with Kalshi team-winner
+prices for comparison and one Streamlit page. Use a saved replay to make
+the demonstration reproducible. Defer broad browsing, props, scheduled picks,
+the portfolio and the prospective 30-day experiment. Preserve the historical
+November plan as context. Add a runtime explanation only if required for the
+course and feasible with confirmed access. See [scope](PROJECT.md) and
+[verified feeds](tasks/NBA-001.md).
+
 ## Bootstrap: shared instructions and repository workflows
 
 Keep shared rules in AGENTS.md. Use CLAUDE.md and GEMINI.md imports.

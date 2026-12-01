@@ -10,7 +10,7 @@ with name/description frontmatter. Read only the relevant procedure for a task.
 | marketmind-product-manager | Develop product ideas, prioritize epics/stories, and maintain evidence-based scope and delivery plans |
 
 For product work, use `marketmind-product-manager` and start with
-`docs/product/BRIEF.md` and `docs/product/BACKLOG.md`. Example:
+`docs/PROJECT.md` and `docs/STATUS.md`. Example:
 
 > Use $marketmind-product-manager to develop this idea, recommend its smallest
 > useful version, and update the backlog with acceptance criteria and tradeoffs.

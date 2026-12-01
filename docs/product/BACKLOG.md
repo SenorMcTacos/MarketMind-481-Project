@@ -1,5 +1,8 @@
 # MarketMind epics and stories
 
+> **Historical November backlog.** The MM stories below are deferred for the
+> December 8 release. Use the NBA tasks in [current status](../STATUS.md).
+
 Version 1 — November 5, 2026. This is a proposed delivery backlog derived from the accepted scope, not a record of shipped features or approved sprint commitments. All application stories are unimplemented. Suggested leads reflect PROJECT.md and do not assign people without their agreement.
 
 ## Reading and prioritization

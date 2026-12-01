@@ -1,5 +1,9 @@
 # MarketMind product brief
 
+> **Historical November brief.** The current course release is NBA pregame
+> winner forecasts. Start with [current scope](../PROJECT.md) and
+> [build queue](../STATUS.md).
+
 Planning baseline: November 5, 2026. Product scope is accepted in PROJECT.md; the delivery decomposition in BACKLOG.md is a PM recommendation for review. No application behavior is implemented. This brief is the maintained summary, not a transcript archive.
 
 ## Product outcome

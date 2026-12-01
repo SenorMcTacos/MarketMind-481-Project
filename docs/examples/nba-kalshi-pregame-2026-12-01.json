@@ -1,0 +1,71 @@
+{
+  "description": "Selected fields from live public API responses. Saved pregame replay observation, not a current quote.",
+  "nba_scoreboard": {
+    "source_url": "https://nba-prod-us-east-1-mediaops-stats.s3.amazonaws.com/NBA/liveData/scoreboard/todaysScoreboard_00.json",
+    "observed_at": "2026-12-01T22:54:59+00:00",
+    "game_date": "2026-12-01",
+    "game": {
+      "gameId": "0022600319",
+      "gameTimeUTC": "2026-12-02T00:00:00Z",
+      "gameStatus": 1,
+      "gameStatusText": "7:00 pm ET",
+      "homeTeam": {
+        "teamId": 1610612739,
+        "teamName": "Cavaliers",
+        "teamCity": "Cleveland",
+        "teamTricode": "CLE",
+        "wins": 9,
+        "losses": 11
+      },
+      "awayTeam": {
+        "teamId": 1610612754,
+        "teamName": "Pacers",
+        "teamCity": "Indiana",
+        "teamTricode": "IND",
+        "wins": 6,
+        "losses": 14
+      }
+    }
+  },
+  "nba_schedule_check": {
+    "source_url": "https://nba-prod-us-east-1-mediaops-stats.s3.amazonaws.com/NBA/staticData/scheduleLeagueV2.json",
+    "observed_at": "2026-12-01T22:55:28+00:00",
+    "season": "2026-27",
+    "completed_regular_season_games_in_response": 303,
+    "game": {
+      "gameId": "0022600319",
+      "gameDateTimeUTC": "2026-12-02T00:00:00Z",
+      "gameStatus": 1
+    }
+  },
+  "kalshi_event": {
+    "source_url": "https://external-api.kalshi.com/trade-api/v2/events/KXNBAGAME-26DEC01INDCLE",
+    "observed_at": "2026-12-01T22:54:58+00:00",
+    "event": {
+      "series_ticker": "KXNBAGAME",
+      "event_ticker": "KXNBAGAME-26DEC01INDCLE",
+      "title": "Indiana vs Cleveland",
+      "sub_title": "IND vs CLE (Dec 1)"
+    },
+    "markets": [
+      {
+        "ticker": "KXNBAGAME-26DEC01INDCLE-IND",
+        "event_ticker": "KXNBAGAME-26DEC01INDCLE",
+        "status": "active",
+        "yes_sub_title": "Indiana",
+        "yes_bid_dollars": "0.4600",
+        "yes_ask_dollars": "0.4700",
+        "rules_primary": "If Indiana wins the Indiana vs Cleveland Pro Basketball game originally scheduled for Dec 1, 2026, then the market resolves to Yes."
+      },
+      {
+        "ticker": "KXNBAGAME-26DEC01INDCLE-CLE",
+        "event_ticker": "KXNBAGAME-26DEC01INDCLE",
+        "status": "active",
+        "yes_sub_title": "Cleveland",
+        "yes_bid_dollars": "0.5400",
+        "yes_ask_dollars": "0.5500",
+        "rules_primary": "If Cleveland wins the Indiana vs Cleveland Pro Basketball game originally scheduled for Dec 1, 2026, then the market resolves to Yes."
+      }
+    ]
+  }
+}
