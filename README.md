@@ -6,7 +6,7 @@ CPSC 481 project by Michael Angelo Sainz, Jeremy Pham, and Dustin Demetria.
 MarketMind forecasts NBA game winners before tipoff and compares its estimates
 with the corresponding Kalshi winner contract prices. NBA results feed a
 Python Elo model. A single Streamlit page shows the forecast, the market price,
-and the inputs behind each. The demo includes a saved pregame matchup replay.
+and the inputs behind each. The planned demo will replay a saved pregame matchup.
 
 **Status:** Both public data feeds were verified for one real matchup. The
 forecast engine and dashboard are still to be built.
