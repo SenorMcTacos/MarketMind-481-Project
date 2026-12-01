@@ -1,44 +1,25 @@
-# MarketMind — AI Market Research
+# MarketMind — NBA Winner Forecasts
 
-CPSC 481 portfolio project by Michael Angelo Sainz, Jeremy Pham, and Dustin Demetria.
+CPSC 481 project by Michael Angelo Sainz, Jeremy Pham, and Dustin Demetria.
+**Course release target: Tuesday, December 8, 2026.**
 
-MarketMind will research Kalshi event contracts, explain evidence and uncertainty, and evaluate recommendations through paper trading. Development is agent first: humans define outcomes and acceptance criteria; coding agents implement, check, and document changes.
+MarketMind forecasts NBA game winners before tipoff and compares its estimates
+with the corresponding Kalshi winner contract prices. NBA results feed a
+Python Elo model. A single Streamlit page shows the forecast, the market price,
+and the inputs behind each. The planned demo will replay a saved pregame matchup.
 
-**Status:** repository and agent environment only. Market ingestion, research tools, dashboard, and simulator are not implemented yet.
+**Status:** Both public data feeds were verified for one real matchup. The
+forecast engine and dashboard are still to be built.
+
+- [Current scope and release plan](docs/PROJECT.md)
+- [Build queue and handoff](docs/STATUS.md)
+- [Verified NBA and Kalshi data sample](docs/tasks/NBA-001.md)
+- [Agent instructions](AGENTS.md) and [PM coordination](docs/ORCHESTRATION.md)
+- [Evaluation plan](docs/EVALUATION.md)
 
 ## Start here
 
-- [Project scope](docs/PROJECT.md)
-- [Shared agent instructions](AGENTS.md)
-- [Agent setup and first task](docs/DEVELOPMENT.md)
-- [Reusable workflow catalog](docs/SKILLS.md)
-- [Evaluation plan](docs/EVALUATION.md)
-- [Current handoff](docs/STATUS.md)
-- [Product brief and source decisions](docs/product/BRIEF.md)
-- [Proposed epics, stories, and release sequence](docs/product/BACKLOG.md)
-
-For idea development and prioritization, ask your coding agent to use
-`marketmind-product-manager` (see [workflow catalog](docs/SKILLS.md)).
-
-## Local environment
-
-Use Python 3.11 or newer. No API keys or paid services are needed for foundation checks.
-
-```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python scripts/check_repo.py
-```
-
-Run coding tools from this repository root. Codex reads `AGENTS.md`; Claude Code and Gemini CLI have import files. These are coding-tool integrations, not automatic integrations in every GPT/Claude/Gemini chat product. Validate loading in each installed tool before claiming compatibility.
-
-## Development loop
-
-1. Define a task with observable acceptance criteria.
-2. Give one coding agent ownership on a feature branch.
-3. Implement and run relevant checks.
-4. Have a separate reviewer examine the diff and evidence.
-5. Record failures, human interventions, time, and available usage costs.
-6. Submit a pull request linked to the task.
-
-See `docs/DEVELOPMENT.md` for commands and a first prompt. No runtime LLM provider or model is selected yet.
+Use Python 3.11+ and run `python3.11 scripts/check_repo.py` from the repository
+root to verify the foundation. The public data reads tested for this MVP do not
+require API keys. The [development guide](docs/DEVELOPMENT.md) points to the
+current build tasks. November's broad Kalshi proposal is retained as history.

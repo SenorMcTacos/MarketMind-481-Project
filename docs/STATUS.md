@@ -1,51 +1,36 @@
-# Current handoff
+# Current handoff — December 1, 2026
 
-## Bootstrap
+**Active release: NBA pregame winner forecasts, Tuesday, December 8.**
+Start with [PROJECT.md](PROJECT.md). GitHub contains the agent workflow and data
+verification record. Product implementation is pending.
 
-- Product scope and agent development workflow documented.
-- Shared AGENTS.md, Claude/Gemini import files, and two repository workflows added.
-- Standard-library repository verification and GitHub Actions check added.
-- Task/PR templates and development evaluation protocol added.
-- Python 3.11 is the minimum project version.
-- No product application, market data integration, runtime LLM integration,
-  simulator, dashboard, or application dependency set exists yet.
-- Native instruction/skill loading in installed Codex, Claude Code, and Gemini
-  CLI has not been separately smoke-tested.
-- No development speedup, research-quality result, or trading result is claimed.
+## Evidence available
 
-## Next task
+[NBA-001](tasks/NBA-001.md) records working public NBA and Kalshi reads and a
+real Indiana–Cleveland match. The NBA season schedule includes final scores for
+303 completed regular-season games in the captured response. The ordinary NBA
+CDN and stats hosts had access issues on the tested machine, so use the verified
+schedule origin for the next implementation step and keep a replay fallback.
 
-Implement the offline contract model and clearly synthetic fixture described
-in DEVELOPMENT.md. Record its acceptance criteria and baseline before coding.
+## Active build queue
 
-## Product planning — November 5, 2026
+| Task | Outcome | Dependency | State |
+| --- | --- | --- | --- |
+| NBA-001 | Verify public feeds, one matchup and results availability | — | Smoke check passed |
+| NBA-002 | Agree on a shared matchup/quote/forecast data shape, then implement NBA and Kalshi reads and matching | NBA-001 | Next |
+| NBA-003 | Build the chronological Elo model and forecast export | Shared data shape | Pending |
+| NBA-004 | Build the Streamlit matchup view and replay mode | Shared data shape; integration needs NBA-002/003 | Pending |
+| NBA-005 | Review the combined app, collect early outcomes, and rehearse the release | NBA-002–004 | Pending |
 
-- Reviewed Project Proposal Strategy, Create Proposal Draft, and Set Up Agent
-  Repo chat history against the repository scope and current implementation.
-- Added a reusable repository-local marketmind-product-manager skill, with a
-  generated Claude copy and explicit-read fallback. Native discovery remains
-  unverified; no unattended agent or runtime integration was deployed.
-- Added docs/product/BRIEF.md with source reconciliation and open decisions,
-  and docs/product/BACKLOG.md with 8 proposed epics and 23 implementation,
-  discovery and delivery stories. Acceptance criteria, dependencies, suggested
-  leads and release gates are recorded; these are not sprint commitments.
-- Next implementation is MM-101, the existing offline contract milestone.
-  API access/budgets and experiment calendar/protocol can be refined now.
-- A prospective 30-day evaluation begins after collection readiness, not at
-  project bootstrap. The course deadline and experiment start remain unknown.
-- Planning evidence: docs/tasks/PM-001.md. Product functionality remains absent.
-- User has authorized agents to finish assigned repository tasks through merge
-  when ready, unless otherwise specified. AGENTS.md and implement-task record
-  this default; required checks and branch protections still apply.
+For the shared data shape, carry the NBA game ID, schedule date, UTC tipoff,
+status and canonical teams. Attach a market observation with its ticker,
+YES team, ask and observation time. Keep the forecast and its cutoff separate.
+Use [ORCHESTRATION.md](ORCHESTRATION.md) for parallel assignments and review.
 
-## Development orchestration — November 6, 2026
+## Previous work
 
-- Added the standing PM-led development delegation workflow in ORCHESTRATION.md
-  and connected shared instructions, PM guidance and delivery evidence.
-- Specialist tasks, isolated parallel writers, independent review and integrated
-  verification are now the documented workflow for assigned PM-led builds.
-- A separate agent reviewed this workflow change; see docs/tasks/PM-002.md for
-  actual checks, findings and publication state. This was workflow review, not
-  a multi-worker product implementation or a native cross-provider smoke test.
-- Application stories remain unimplemented; MM-101 is still next. No paid calls,
-  runtime research agents, scheduler, deployment or experiment were started.
+The November setup added the agent instructions, one accountable PM,
+specialist work in separate worktrees, a separate review pass, and repository
+CI. The [old backlog](product/BACKLOG.md) is retained for history. Application
+integrations, evaluation runs, and cross-provider orchestration have yet to be
+demonstrated.

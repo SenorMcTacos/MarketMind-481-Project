@@ -25,17 +25,19 @@ limitations and learning effects. Do not infer productivity gains without a
 measured comparison baseline. Avoid claiming agents wrote 100% of the project
 unless the evidence supports that statement.
 
-## Product experiment
+## December 8 evaluation
 
-See PROJECT.md for the accepted 30-day budget, target, and baseline.
-Before collection begins, freeze eligibility, position limits, fee assumptions,
-research budgets, fill rules, and the treatment of unresolved positions.
-Do not let later evidence or settlement data enter earlier decisions.
+Record pregame predictions and market observations with their cutoffs and source
+timestamps. For each resolved game, report whether the forecast favorite won.
+Report sample size and missing observations. Use the same games and comparable
+observation times for a head-to-head market-favorite comparison, with a declared
+price basis and ties policy. Label chronological historical tests as backtests
+and require pregame timestamps for claims of prospective performance. Keep
+synthetic fixtures and demo replays out of prospective result counts unless
+they reproduce an independently logged prospective observation.
 
-Track source support and freshness, fabricated/unsupported claims, correct skip
-behavior, and research usefulness; review approximately 20 answers.
-Report calibration metrics only when there are sufficient resolved probability
-forecasts and describe sample size. Never present the 15% target as a result.
+The proposed November 30-day paper-trading experiment is deferred. A short NBA
+sample cannot establish profitability or superiority over the market.
 
 ## Bootstrap verification boundary
 

@@ -1,38 +1,58 @@
-# Project scope
+# December 8 release scope
 
-## Accepted direction
+**MarketMind: NBA pregame winner forecasts with Kalshi prices.** This is the
+current course release scope, adopted December 1, 2026. It supersedes the broad
+Kalshi release plan documented in the November [brief](product/BRIEF.md) and
+[backlog](product/BACKLOG.md).
 
-MarketMind: AI Market Research. The current project proposal supersedes the earlier CourtIQ NBA concept. This summary follows the revised proposal reviewed on November 5, 2026.
+## Demo
 
-Build a Python application that:
-- Browses available Kalshi contracts across topics, with day/week/month horizons.
-- Saves contracts to a watchlist and accepts user-selected research questions.
-- Uses an LLM to read settlement rules, create research questions, choose search/data tools, gather current evidence, and decide when to stop.
-- Shows daily/weekly researched picks with YES, NO, or skip guidance.
-- Shows sources, timestamps, uncertainty, and a separately labeled probability estimate when supported.
-- Uses deterministic Python calculations for estimated value, costs, and paper-trading results.
-- Presents a scrolling Streamlit dashboard with Plotly charts and periodically refreshed quotes.
+A user opens one Streamlit page, selects an NBA matchup before tipoff, and
+sees each team's estimated win probability, the favorite, and the NBA inputs
+behind the estimate. When a matching Kalshi team-winner contract is available,
+show the YES ask in cents, the team it represents, the contract ticker and
+link, and the observation time. Keep forecast probabilities and market prices
+distinct. A clearly labeled replay runs from a saved pregame snapshot.
 
-Proposed storage: SQLite, with CSV exports. Provider, model, search service, and exact dependencies remain to be selected after access checks. Research requires explicit time, tool-call, and cost limits before enabling paid calls.
+## Release requirements
 
-## Product evaluation
+- Use NBA schedule and final scores for the model. Start with one deterministic
+  Elo baseline and document its initialization, update, and venue handling.
+  Use only completed NBA games available before the forecast cutoff. Kalshi
+  supplies the comparison price and is excluded from Elo inputs.
+- Match on both teams and the NBA schedule date, map the contract's actual
+  YES team, and validate the winner rule. Use verified NBA tipoff and game
+  status as the pregame gate. Kalshi contract close can occur after tipoff.
+- Preserve source URLs and observation times. Show missing or unmatched
+  markets as unavailable. Exclude ambiguous matches and games already
+  underway from live pregame comparisons. Label replay clearly with its date.
+- Export timestamped forecasts and eventual outcomes to CSV. Capture a small
+  evaluation sample and report sample size, winner accuracy, and limitations.
+  Compare to the market favorite only on games with comparable pregame
+  observations, documenting the price basis and handling ties or absent quotes.
+- The app starts from a clean install with a documented command and demo data.
+  A separate reviewer checks the integrated path, matching and pregame cutoff
+  before release. See [status](STATUS.md) for the active work queue.
 
-Run a prospective 30-day paper-trading test. Add an exact $1,000 / 7 daily allowance, approximately $4,285.71 over 30 days. Budget is available capital, not a daily trading requirement. Predeclare position and selection rules.
+## Release boundaries
 
-The project target is a 15% gain on contributions after trading fees and estimated execution costs (approximately $642.86 profit, $4,928.57 final value). Report LLM/search costs separately and also show performance after those costs. This is a benchmark, not an established capability.
+For December 8, defer other sports and markets, NBA spreads and player props,
+the watchlist, scheduled scans, paper portfolio, and 30-day experiment. The
+release is read-only. A bounded LLM explanation is a conditional addition
+if the course requires runtime LLM use and provider access is confirmed.
+Keep model inputs, predictions, and numerical calculations in Python.
 
-Use recorded executable prices and quantities. Hold to settlement and choose contracts scheduled to settle within the window. Report delayed/unresolved positions separately with conservative available exit quotes. Compare against a market-favorite baseline with matching eligible contracts, timing, budget, and costs. Review about 20 research answers for source support, factual accuracy, usefulness, and missing-information handling.
+## Delivery checkpoints
 
-## Team
-
-| Member | Primary focus |
+| Target | Deliverable |
 | --- | --- |
-| Michael Angelo Sainz | LLM integration, agent tools, research workflow |
-| Jeremy Pham | Streamlit interface, graphics, Plotly |
-| Dustin Demetria | Market data, paper trading, evaluation |
+| Dec 1 | Verify both public feeds, one exact team-winner match, and historical result availability |
+| Dec 2–3 | Agree on the data shape, then build data/matching, Elo, and Streamlit in parallel |
+| Dec 4 | Integrate and review a working end-to-end matchup |
+| Dec 5–6 | Capture pregame forecasts, log resolved games, and prepare replay |
+| Dec 7 | Freeze features, verify a fresh install, and rehearse live and replay modes |
+| Dec 8 | Submit and present the tested release |
 
-Everyone shares development direction, review, testing, documentation, and presentation. Preserve human ownership and credit AI assistance and reused code.
-
-## First implementation milestone
-
-A single offline contract fixture travels through a validated data model to a readable contract detail output. No API keys or live network needed. The fixture must be clearly synthetic; it is not evidence of market or investment performance.
+Suggested areas of ownership: Dustin for data and matching, Michael for forecast
+and evaluation, Jeremy for Streamlit. The PM coordinates integration and separate
+review. The team confirms individual assignments.

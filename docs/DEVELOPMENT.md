@@ -65,19 +65,14 @@ CI triggers on pushes and pull requests but does not block merges without
 repository settings requiring the check. Use separate worktrees for simultaneous
 agents; do not have GPT, Claude, and Gemini edit the same checkout concurrently.
 
-## First implementation prompt
+## First December release task
 
-> Read AGENTS.md, docs/PROJECT.md, docs/STATUS.md, and the implement-task skill.
-> Implement the first offline contract milestone. Create a validated Python
-> contract model and a clearly synthetic fixture including contract ID, event,
-> rules, YES/NO executable quotes with available quantities, quote timestamp,
-> close time, and expected settlement time. Define price units explicitly and
-> validate their ranges without assuming purchase prices must sum to one.
-> Add an offline command that displays the contract and research questions it
-> raises, without claiming to have researched them. Test malformed quotes,
-> missing rules, and time ordering. No live API calls. Add one documented command
-> to run it, update the task record and STATUS, and report the checks actually run.
-> Work on feat/contract-model and prepare a reviewable pull request.
+Read [PROJECT.md](PROJECT.md), [STATUS.md](STATUS.md), and the
+[verified source sample](tasks/NBA-001.md). Define the NBA-002 shared data shape
+with the forecast and UI owners, then implement the source adapters and matching.
+Exercise wrong-team and date mismatches, pregame gating, and unavailable quotes
+using the saved observation plus targeted synthetic cases. Start independent
+forecast and UI slices as soon as the shared data shape is stable.
 
 ## References checked during bootstrap
 
