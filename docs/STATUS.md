@@ -2,7 +2,7 @@
 
 **Active release: NBA pregame winner forecasts, Tuesday, December 8.**
 Start with [PROJECT.md](PROJECT.md). GitHub contains the agent workflow and data
-verification record. Product implementation is pending.
+verification record and the NBA-004 offline dashboard on its feature branch.
 
 ## Evidence available
 
@@ -19,7 +19,7 @@ schedule origin for the next implementation step and keep a replay fallback.
 | NBA-001 | Verify public feeds, one matchup and results availability | — | Smoke check passed |
 | NBA-002 | Agree on a shared matchup/quote/forecast data shape, then implement NBA and Kalshi reads and matching | NBA-001 | Next |
 | NBA-003 | Build the chronological Elo model and forecast export | Shared data shape | Pending |
-| NBA-004 | Build the Streamlit matchup view and replay mode | Shared data shape; integration needs NBA-002/003 | Pending |
+| NBA-004 | Build the Streamlit matchup view and replay mode | Shared data shape; integration needs NBA-002/003 | Offline replay implemented on `feat/nba-004-dashboard`; integration pending |
 | NBA-005 | Review the combined app, collect early outcomes, and rehearse the release | NBA-002–004 | Pending |
 
 For the shared data shape, carry the NBA game ID, schedule date, UTC tipoff,
