@@ -25,6 +25,9 @@ class DashboardTest(unittest.TestCase):
             {"Indiana Pacers": "47¢", "Cleveland Cavaliers": "55¢"},
         )
         self.assertIn("Forecast unavailable", app.info[0].value)
+        for ticker in ("KXNBAGAME-26DEC01INDCLE-IND", "KXNBAGAME-26DEC01INDCLE-CLE"):
+            link = f"[{ticker}](https://external-api.kalshi.com/trade-api/v2/markets/{ticker})"
+            self.assertIn(link, [item.value for item in app.markdown])
 
     def test_invalid_one_team_quote_does_not_hide_the_other(self):
         snapshot = json.loads(replay.DEFAULT_SNAPSHOT.read_text(encoding="utf-8"))
@@ -47,6 +50,7 @@ class DashboardTest(unittest.TestCase):
                 self.assertFalse(app.exception)
                 self.assertEqual(app.selectbox[0].value, "Indiana Pacers at Cleveland Cavaliers")
                 self.assertEqual([metric.value for metric in app.metric], ["Unavailable", "55¢"])
+                self.assertFalse(any("KXNBAGAME-26DEC01INDCLE-IND" in item.value for item in app.markdown))
 
     def test_same_teams_on_another_market_date_are_not_displayed(self):
         snapshot = json.loads(replay.DEFAULT_SNAPSHOT.read_text(encoding="utf-8"))

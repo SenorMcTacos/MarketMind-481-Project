@@ -93,17 +93,17 @@ def _select_event(
     if len(events) == 1:
         return events[0], None, None
 
-    game_teams = {game.away.code, game.home.code}
+    game_teams = (game.away.code, game.home.code)
     exact_matches: list[MarketEvent] = []
     team_matches_wrong_date: list[MarketEvent] = []
     date_matches_wrong_team: list[MarketEvent] = []
 
     for event in events:
         parsed = parse_event_ticker(event.event_ticker)
-        if parsed is None:
+        if parsed is None or event.series_ticker != "KXNBAGAME":
             continue
         event_date, away_code, home_code = parsed
-        event_teams = {away_code, home_code}
+        event_teams = (away_code, home_code)
         if event_date == game.schedule_date and event_teams == game_teams:
             exact_matches.append(event)
         elif event_teams == game_teams:

@@ -276,6 +276,17 @@ class Nba002MatchingTest(unittest.TestCase):
         matchup = matching.match_game(game, [event, event])
         self.assertEqual(matchup.state, MatchState.AMBIGUOUS_MARKET)
 
+    def test_reversed_teams_or_wrong_series_do_not_make_valid_event_ambiguous(self):
+        game, event = _dec1_game_and_event()
+        reversed_teams = replace(event, event_ticker="KXNBAGAME-26DEC01CLEIND")
+        wrong_series = replace(event, series_ticker="KXNBASPREAD")
+
+        result = matching.match_game(game, [reversed_teams, wrong_series, event])
+
+        self.assertEqual(result.state, MatchState.MATCHED)
+        self.assertIs(result.event, event)
+        self.assertEqual(set(result.quotes), {"IND", "CLE"})
+
     def test_stale_observation_and_in_play_excluded_and_close_time_ignored(self):
         game, _ = _dec1_game_and_event()
         example = _load_example()

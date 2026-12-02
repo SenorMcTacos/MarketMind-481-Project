@@ -11,6 +11,7 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 import re
 from typing import Any, Mapping
+from urllib.parse import quote
 
 from .fetching import Fetcher, fetch_json
 from .models import (
@@ -41,6 +42,7 @@ MONTH_CODES = (
     "DEC",
 )
 EVENT_URL_TEMPLATE = "https://external-api.kalshi.com/trade-api/v2/events/{event_ticker}"
+MARKET_URL_TEMPLATE = "https://external-api.kalshi.com/trade-api/v2/markets/{market_ticker}"
 
 _WINNER_RULE_RE = re.compile(
     r"^If\s+(?P<yes>.+?)\s+wins\s+the\s+(?P<team_a>.+?)\s+(?:vs\.?|at)\s+"
@@ -53,6 +55,11 @@ _WINNER_RULE_RE = re.compile(
 def event_url(event_ticker: str) -> str:
     """Return the public Kalshi event URL for ``event_ticker``."""
     return EVENT_URL_TEMPLATE.format(event_ticker=_text(event_ticker, "event_ticker"))
+
+
+def market_url(market_ticker: str) -> str:
+    """Return the public Kalshi data URL for one contract."""
+    return MARKET_URL_TEMPLATE.format(market_ticker=quote(_text(market_ticker, "market_ticker"), safe=""))
 
 
 def event_ticker_for_game(game: Game) -> str:

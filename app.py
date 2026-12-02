@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 import streamlit as st
 
-from marketmind_dashboard import replay
+from marketmind_dashboard import kalshi, replay
 
 
 EASTERN = ZoneInfo("America/New_York")
@@ -41,7 +41,7 @@ def main() -> None:
         with column:
             st.metric(team.label, f"{quote.ask_cents.normalize():f}¢" if quote else "Unavailable")
             if quote:
-                st.caption(quote.ticker)
+                st.markdown(f"[{quote.ticker}]({kalshi.market_url(quote.ticker)})")
 
     market_source = matchup.event.source if matchup.market_available and matchup.event else None
     if market_source:

@@ -71,7 +71,7 @@ Raw API dictionaries must not cross adapter boundaries.
 `match_game(game, events, *, forecast=None)` enforces checks in this order:
 1. **Forecast cutoff**: attaches `forecast` only when `forecast.game_id == game.game_id` and `forecast.cutoff < game.tipoff`.
 2. **NBA pregame status**: `game.status` must be `1` (scheduled); in-progress (`2`) and final (`3`) games return `MatchState.NOT_PREGAME`. If an NBA source is present, its observation must also be strictly before tipoff.
-3. **Candidate selection**: `None` or empty sequence returns `NO_MARKET`; multiple matching events return `AMBIGUOUS_MARKET`.
+3. **Candidate selection**: `None` or empty sequence returns `NO_MARKET`; multiple `KXNBAGAME` candidates with the same schedule date and ordered away/home pair return `AMBIGUOUS_MARKET`.
 4. **Event ticker & series**: `series_ticker` must be `"KXNBAGAME"`, event ticker must parse to `(date, away, home)`, event date must equal `game.schedule_date` (`DATE_MISMATCH`), and `(away, home)` must equal `(game.away.code, game.home.code)` (`TEAM_MISMATCH`).
 5. **Observation cutoff**: `event.source.observed_at < game.tipoff` and each quote's `observed_at < game.tipoff`; observations at or after tipoff return `NOT_PREGAME` even if NBA `gameStatus` is still `1`. Kalshi `close_time` is never used as the pregame gate.
 6. **Per-contract validation**:
