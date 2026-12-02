@@ -28,7 +28,12 @@ class DashboardTest(unittest.TestCase):
 
     def test_invalid_one_team_quote_does_not_hide_the_other(self):
         snapshot = json.loads(replay.DEFAULT_SNAPSHOT.read_text(encoding="utf-8"))
-        cases = (("yes_sub_title", "Cleveland"), ("yes_ask_dollars", "NaN"))
+        cases = (
+            ("yes_sub_title", "Cleveland"),
+            ("yes_ask_dollars", "NaN"),
+            ("status", "closed"),
+            ("rules_primary", "Total points over 220.5."),
+        )
         for field, invalid_value in cases:
             with self.subTest(field=field), TemporaryDirectory() as directory:
                 fixture = Path(directory) / "missing_quote.json"

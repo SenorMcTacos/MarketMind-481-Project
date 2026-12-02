@@ -28,6 +28,7 @@ _EVENT_TICKER_RE = re.compile(
     r"^KXNBAGAME-(\d{2})([A-Z]{3})(\d{2})([A-Z]{3})([A-Z]{3})$"
 )
 _MONTH_TO_NUM = {code: idx for idx, code in enumerate(MONTH_CODES, start=1)}
+_KALSHI_TEAM_ALIASES = {"LAC": "los angeles c", "LAL": "los angeles l"}
 
 
 def parse_event_ticker(event_ticker: str) -> tuple[date, str, str] | None:
@@ -55,7 +56,7 @@ def _team_matches_name(team: Team, candidate: str) -> bool:
         team.name.strip().lower(),
         team.label.strip().lower(),
     }
-    return normalized in accepted
+    return normalized in accepted or normalized == _KALSHI_TEAM_ALIASES.get(team.code)
 
 
 def _valid_forecast(game: Game, forecast: Forecast | None) -> Forecast | None:
@@ -236,6 +237,14 @@ def match_game(
             forecast=valid_forecast,
         )
 
+    if game.source is not None and not game.is_pregame(game.source.observed_at):
+        return _reject(
+            game,
+            MatchState.NOT_PREGAME,
+            "NBA game observation occurred at or after NBA tipoff",
+            forecast=valid_forecast,
+        )
+
     if events is None:
         event_list: list[MarketEvent] = []
     elif isinstance(events, MarketEvent):
@@ -306,13 +315,18 @@ def match_game(
 
     validated_teams: set[str] = set()
     matched_quotes: dict[str, Quote] = {}
+    first_rejection: tuple[MatchState, str] | None = None
     for quote in event.quotes.values():
         team, err_state, err_detail = _validate_quote_contract(game, event, quote)
         if err_state is not None:
             assert err_detail is not None
-            return _reject(
-                game, err_state, err_detail, event=event, forecast=valid_forecast
-            )
+            if err_state is MatchState.NOT_PREGAME:
+                return _reject(
+                    game, err_state, err_detail, event=event, forecast=valid_forecast
+                )
+            if first_rejection is None:
+                first_rejection = err_state, err_detail
+            continue
         assert team is not None
         if team.code in validated_teams:
             return _reject(
@@ -324,13 +338,16 @@ def match_game(
             )
         validated_teams.add(team.code)
 
-        if quote.status and quote.status.lower() != "active":
+        if quote.status.lower() != "active":
             continue
         if quote.ask_cents is None:
             continue
         matched_quotes[team.code] = quote
 
     if not matched_quotes:
+        if first_rejection is not None:
+            state, detail = first_rejection
+            return _reject(game, state, detail, event=event, forecast=valid_forecast)
         return _reject(
             game,
             MatchState.NO_MARKET,
@@ -339,10 +356,13 @@ def match_game(
             forecast=valid_forecast,
         )
 
+    detail = f"Matched {len(matched_quotes)} pregame contract(s) in {event.event_ticker}"
+    if first_rejection is not None:
+        detail = f"{detail}. Excluded contract: {first_rejection[1]}"
     return Matchup(
         game=game,
         state=MatchState.MATCHED,
-        detail=f"Matched {len(matched_quotes)} pregame contract(s) in {event.event_ticker}",
+        detail=detail,
         event=event,
         quotes=matched_quotes,
         forecast=valid_forecast,

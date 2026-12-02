@@ -160,7 +160,11 @@ def parse_event(
         yes_team_name = _text(market.get("yes_sub_title"), "yes_sub_title")
         close_time = _optional_timestamp(market.get("close_time"), "close_time")
         rule = parse_winner_rule(market.get("rules_primary"))
-        ask_cents = _ask_cents(market, status)
+        try:
+            ask_cents = _ask_cents(market, status)
+        except DataError:
+            # A malformed price makes this side unavailable; other prices can still be used.
+            ask_cents = None
         quotes[ticker] = Quote(
             ticker=ticker,
             team_code=_team_code_from_ticker(ticker),

@@ -2,7 +2,7 @@
 
 **Active release: NBA pregame winner forecasts, Tuesday, December 8.**
 Start with [PROJECT.md](PROJECT.md). GitHub contains the agent workflow and data
-verification record and the NBA-004 offline dashboard on its feature branch.
+verification record. [PR #4](https://github.com/michaelsainzz/MarketMind-481-Project/pull/4) includes NBA-002 and the NBA-004 offline dashboard.
 
 ## Evidence available
 
@@ -17,9 +17,9 @@ schedule origin for the next implementation step and keep a replay fallback.
 | Task | Outcome | Dependency | State |
 | --- | --- | --- | --- |
 | NBA-001 | Verify public feeds, one matchup and results availability | — | Smoke check passed |
-| NBA-002 | Shared data shape, source reads, Kalshi event parsing, and deterministic pregame matching/gating | NBA-001 | Complete (`feat/nba-002`, 17/17 offline unit tests passing including Streamlit dashboard & NBA-002 matchers) |
-| NBA-003 | Build the chronological Elo model and forecast export | Shared data shape | Pending |
-| NBA-004 | Build the Streamlit matchup view and replay mode | Shared data shape; integration needs NBA-002/003 | Offline replay implemented on `feat/nba-004-dashboard`; integration pending |
+| NBA-002 | Shared data shape, source reads, Kalshi event parsing, and deterministic pregame matching/gating | NBA-001 | Revised in PR #4; ready for re-review |
+| NBA-003 | Build the chronological Elo model and forecast export | Shared data shape | In progress |
+| NBA-004 | Build the Streamlit matchup view and replay mode | Shared data shape; integration needs NBA-002/003 | Offline replay uses the shared matcher in PR #4; Elo and live integration pending |
 | NBA-005 | Review the combined app, collect early outcomes, and rehearse the release | NBA-002–004 | Pending |
 
 For the shared data shape, carry the NBA game ID, schedule date, UTC tipoff,

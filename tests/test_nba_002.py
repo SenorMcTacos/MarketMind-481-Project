@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import copy
-from datetime import date, datetime, timezone
+from dataclasses import replace
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 import json
 from pathlib import Path
@@ -197,6 +198,7 @@ class Nba002MatchingTest(unittest.TestCase):
         ke2["markets"][0]["rules_primary"] = ke2["markets"][0]["rules_primary"].replace(
             "Dec 1, 2026", "Dec 2, 2026"
         )
+        ke2["markets"] = ke2["markets"][:1]
         bad_rule_date_event = kalshi.parse_event(
             {"event": ke2["event"], "markets": ke2["markets"]},
             source_url=ke2["source_url"],
@@ -222,6 +224,52 @@ class Nba002MatchingTest(unittest.TestCase):
         self.assertEqual(
             matching.match_game(game, wrong_team_event).state, MatchState.TEAM_MISMATCH
         )
+
+    def test_accepts_distinct_kalshi_aliases_for_clippers_and_lakers(self):
+        game, _ = _dec1_game_and_event()
+        game = replace(
+            game,
+            away=Team("LAC", "LA", "Clippers"),
+            home=Team("LAL", "Los Angeles", "Lakers"),
+        )
+        snapshot = _load_example()["kalshi_event"]
+        original_ticker = snapshot["event"]["event_ticker"]
+        ticker = kalshi.event_ticker_for_game(game)
+        snapshot["event"]["event_ticker"] = ticker
+        for market, (team_code, kalshi_name) in zip(
+            snapshot["markets"], (("LAC", "Los Angeles C"), ("LAL", "Los Angeles L"))
+        ):
+            market["event_ticker"] = ticker
+            market["ticker"] = f"{ticker}-{team_code}"
+            market["yes_sub_title"] = kalshi_name
+            market["rules_primary"] = (
+                f"If {kalshi_name} wins the Los Angeles C vs Los Angeles L Pro Basketball "
+                "game originally scheduled for Dec 1, 2026, then the market resolves to Yes."
+            )
+
+        observed_at = datetime.fromisoformat(snapshot["observed_at"])
+        source_url = snapshot["source_url"].replace(original_ticker, ticker)
+        event = kalshi.parse_event(snapshot, source_url=source_url, observed_at=observed_at)
+        result = matching.match_game(game, event)
+        self.assertEqual(set(result.quotes), {"LAC", "LAL"})
+
+        snapshot["markets"][0]["yes_sub_title"] = "Los Angeles L"
+        event = kalshi.parse_event(snapshot, source_url=source_url, observed_at=observed_at)
+        result = matching.match_game(game, event)
+        self.assertEqual(set(result.quotes), {"LAL"})
+        self.assertIn("Excluded contract", result.detail)
+
+    def test_nba_observation_must_precede_tipoff_even_with_scheduled_status(self):
+        game, event = _dec1_game_and_event()
+        for offset, state in ((-1, MatchState.MATCHED), (0, MatchState.NOT_PREGAME), (1, MatchState.NOT_PREGAME)):
+            with self.subTest(offset=offset):
+                observed = game.tipoff + timedelta(seconds=offset)
+                observed_game = replace(game, source=replace(game.source, observed_at=observed))
+                result = matching.match_game(observed_game, event)
+                self.assertEqual(result.state, state)
+                if state is MatchState.NOT_PREGAME:
+                    self.assertFalse(result.quotes)
+                    self.assertIn("NBA game observation", result.detail)
 
     def test_ambiguous_events(self):
         game, event = _dec1_game_and_event()
@@ -310,6 +358,7 @@ class Nba002MatchingTest(unittest.TestCase):
         example = _load_example()
         ke = copy.deepcopy(example["kalshi_event"])
         ke["markets"][0]["rules_primary"] = "Total points over 220.5."
+        ke["markets"] = ke["markets"][:1]
         bad_rule_event = kalshi.parse_event(
             {"event": ke["event"], "markets": ke["markets"]},
             source_url=ke["source_url"],
@@ -326,6 +375,7 @@ class Nba002MatchingTest(unittest.TestCase):
         # Swapped yes_sub_title on IND contract
         ke1 = copy.deepcopy(example["kalshi_event"])
         ke1["markets"][0]["yes_sub_title"] = "Cleveland"
+        ke1["markets"] = ke1["markets"][:1]
         swapped_sub = kalshi.parse_event(
             {"event": ke1["event"], "markets": ke1["markets"]},
             source_url=ke1["source_url"],
@@ -338,6 +388,7 @@ class Nba002MatchingTest(unittest.TestCase):
         # Swapped YES team inside rules_primary on IND contract
         ke2 = copy.deepcopy(example["kalshi_event"])
         ke2["markets"][0]["rules_primary"] = ke2["markets"][1]["rules_primary"]
+        ke2["markets"] = ke2["markets"][:1]
         swapped_rule = kalshi.parse_event(
             {"event": ke2["event"], "markets": ke2["markets"]},
             source_url=ke2["source_url"],

@@ -21,12 +21,13 @@ def main() -> None:
     st.caption("NBA pregame outlook")
 
     try:
-        game = replay.load_replay(replay.DEFAULT_SNAPSHOT)
+        matchup = replay.load_replay(replay.DEFAULT_SNAPSHOT)
     except replay.ReplayError as error:
         st.error(str(error))
         return
 
-    st.badge(f"Replay · {game.game_date:%b %d, %Y}", color="blue")
+    game = matchup.game
+    st.badge(f"Replay · {game.schedule_date:%b %d, %Y}", color="blue")
     st.selectbox("Matchup", [game.label])
     st.caption(f"Tipoff · {eastern_time(game.tipoff)}")
 
@@ -36,21 +37,23 @@ def main() -> None:
     st.header("Kalshi prices")
     st.caption("Historical YES asks captured before tipoff, in cents per contract.")
     for column, team in zip(st.columns(2), (game.away, game.home)):
-        quote = game.quotes.get(team.code)
+        quote = matchup.quote_for(team)
         with column:
             st.metric(team.label, f"{quote.ask_cents.normalize():f}¢" if quote else "Unavailable")
             if quote:
                 st.caption(quote.ticker)
 
-    if game.market_source:
-        st.caption(f"Kalshi observation · {eastern_time(game.market_source.observed_at)}")
+    market_source = matchup.event.source if matchup.market_available and matchup.event else None
+    if market_source:
+        st.caption(f"Kalshi observation · {eastern_time(market_source.observed_at)}")
 
     with st.expander("Sources"):
-        st.link_button("View NBA scoreboard data", game.nba_source.url)
-        st.caption(f"NBA observation · {eastern_time(game.nba_source.observed_at)}")
-        if game.market_source:
-            st.link_button("View Kalshi event data", game.market_source.url)
-            st.caption(f"Kalshi observation · {eastern_time(game.market_source.observed_at)}")
+        if game.source:
+            st.link_button("View NBA scoreboard data", game.source.url)
+            st.caption(f"NBA observation · {eastern_time(game.source.observed_at)}")
+        if market_source:
+            st.link_button("View Kalshi event data", market_source.url)
+            st.caption(f"Kalshi observation · {eastern_time(market_source.observed_at)}")
 
 
 if __name__ == "__main__":

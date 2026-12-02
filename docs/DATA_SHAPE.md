@@ -13,6 +13,7 @@ forecast (NBA-003) and dashboard (NBA-004) owners.
 | `marketmind_dashboard/nba.py` | NBA scoreboard and season-schedule parsers/fetchers (`Scoreboard`, `Schedule`). |
 | `marketmind_dashboard/kalshi.py` | Kalshi public `KXNBAGAME` event parser/fetcher (`parse_event`, `fetch_event`, `parse_winner_rule`). |
 | `marketmind_dashboard/matching.py` | Deterministic NBA-to-Kalshi matching and pregame cutoff gating (`match_game`). |
+| `marketmind_dashboard/replay.py` | Reads the saved observation through the same parsers and matcher as live data. |
 
 Raw API dictionaries must not cross adapter boundaries.
 
@@ -46,7 +47,7 @@ Raw API dictionaries must not cross adapter boundaries.
 - `ticker: str` — Kalshi market ticker (e.g., `KXNBAGAME-26DEC01INDCLE-IND`).
 - `team_code: str` — candidate tricode from the market ticker.
 - `yes_team_name: str` — Kalshi `yes_sub_title`.
-- `ask_cents: Decimal | None` — YES ask in `(0, 100]` cents; `None` if absent or non-active (never fabricated as `0`).
+- `ask_cents: Decimal | None` — YES ask in `(0, 100]` cents; `None` if absent, malformed, or non-active (never fabricated as `0`).
 - `observed_at: datetime` — timezone-aware observation timestamp.
 - `status: str` — Kalshi contract status (e.g., `"active"`).
 - `close_time: datetime | None` — optional Kalshi close time (not used as pregame gate).
@@ -69,7 +70,7 @@ Raw API dictionaries must not cross adapter boundaries.
 
 `match_game(game, events, *, forecast=None)` enforces checks in this order:
 1. **Forecast cutoff**: attaches `forecast` only when `forecast.game_id == game.game_id` and `forecast.cutoff < game.tipoff`.
-2. **NBA pregame status**: `game.status` must be `1` (scheduled); in-progress (`2`) and final (`3`) games return `MatchState.NOT_PREGAME`.
+2. **NBA pregame status**: `game.status` must be `1` (scheduled); in-progress (`2`) and final (`3`) games return `MatchState.NOT_PREGAME`. If an NBA source is present, its observation must also be strictly before tipoff.
 3. **Candidate selection**: `None` or empty sequence returns `NO_MARKET`; multiple matching events return `AMBIGUOUS_MARKET`.
 4. **Event ticker & series**: `series_ticker` must be `"KXNBAGAME"`, event ticker must parse to `(date, away, home)`, event date must equal `game.schedule_date` (`DATE_MISMATCH`), and `(away, home)` must equal `(game.away.code, game.home.code)` (`TEAM_MISMATCH`).
 5. **Observation cutoff**: `event.source.observed_at < game.tipoff` and each quote's `observed_at < game.tipoff`; observations at or after tipoff return `NOT_PREGAME` even if NBA `gameStatus` is still `1`. Kalshi `close_time` is never used as the pregame gate.
@@ -77,5 +78,6 @@ Raw API dictionaries must not cross adapter boundaries.
    - Contract ticker must be `{event_ticker}-{team_code}` (`INVALID_TICKER`).
    - `team_code` must be `away` or `home` (`TEAM_MISMATCH`), with no duplicates (`AMBIGUOUS_MARKET`).
    - `yes_sub_title` must match the ticker's team and not the opponent (`INVALID_CONTRACT`).
-   - `WinnerRule` must be present, match `game.schedule_date` (`DATE_MISMATCH`), match both teams (`TEAM_MISMATCH`), and match the contract's YES team (`INVALID_CONTRACT`).
+   - `WinnerRule` must be present, match `game.schedule_date` (`DATE_MISMATCH`), match both teams (`TEAM_MISMATCH`), and match the contract's YES team (`INVALID_CONTRACT`). Kalshi's `Los Angeles C` and `Los Angeles L` aliases are specific to `LAC` and `LAL`.
+   - A contract that fails identity or rule validation is excluded. If its opponent has a validated ask, that ask remains available and the match detail names the exclusion. If no validated ask remains, the first contract validation failure is returned when present.
    - Only `status == "active"` contracts with `ask_cents is not None` are included in `Matchup.quotes`. If no active contract has an ask, `MatchState.NO_MARKET` is returned.
