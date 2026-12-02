@@ -17,7 +17,7 @@ schedule origin for the next implementation step and keep a replay fallback.
 | Task | Outcome | Dependency | State |
 | --- | --- | --- | --- |
 | NBA-001 | Verify public feeds, one matchup and results availability | — | Smoke check passed |
-| NBA-002 | Shared data shape, source reads, Kalshi event parsing, and deterministic pregame matching/gating | NBA-001 | Revised in PR #4; ready for re-review |
+| NBA-002 | Shared data shape, source reads, Kalshi event parsing, and deterministic pregame matching/gating | NBA-001 | Separate review passed in PR #4 |
 | NBA-003 | Build the chronological Elo model and forecast export | Shared data shape | In progress |
 | NBA-004 | Build the Streamlit matchup view and replay mode | Shared data shape; integration needs NBA-002/003 | Offline replay uses the shared matcher in PR #4; Elo and live integration pending |
 | NBA-005 | Review the combined app, collect early outcomes, and rehearse the release | NBA-002–004 | Pending |
