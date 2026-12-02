@@ -33,7 +33,11 @@ class DashboardTest(unittest.TestCase):
         snapshot = json.loads(replay.DEFAULT_SNAPSHOT.read_text(encoding="utf-8"))
         cases = (
             ("yes_sub_title", "Cleveland"),
+            ("yes_sub_title", None),
+            ("close_time", "invalid timestamp"),
+            ("event_ticker", "KXNBAGAME-26DEC02INDCLE"),
             ("yes_ask_dollars", "NaN"),
+            ("yes_ask_size_fp", "0.00"),
             ("status", "closed"),
             ("rules_primary", "Total points over 220.5."),
         )
@@ -41,10 +45,10 @@ class DashboardTest(unittest.TestCase):
             with self.subTest(field=field), TemporaryDirectory() as directory:
                 fixture = Path(directory) / "missing_quote.json"
                 market = snapshot["kalshi_event"]["markets"][0]
-                correct_value = market[field]
+                original_market = market.copy()
                 market[field] = invalid_value
                 fixture.write_text(json.dumps(snapshot), encoding="utf-8")
-                market[field] = correct_value
+                snapshot["kalshi_event"]["markets"][0] = original_market
                 with patch.object(replay, "DEFAULT_SNAPSHOT", fixture):
                     app = AppTest.from_file(str(APP)).run()
                 self.assertFalse(app.exception)

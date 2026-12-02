@@ -168,6 +168,19 @@ class Nba002ParsingTest(unittest.TestCase):
         self.assertIsNone(cle.ask_cents)
 
 
+    def test_duplicate_ticker_is_rejected_even_when_one_record_is_malformed(self):
+        snapshot = _load_example()["kalshi_event"]
+        duplicate = snapshot["markets"][0].copy()
+        duplicate.pop("yes_sub_title")
+        snapshot["markets"].insert(0, duplicate)
+        with self.assertRaisesRegex(DataError, "Duplicate market ticker"):
+            kalshi.parse_event(
+                snapshot,
+                source_url=snapshot["source_url"],
+                observed_at=datetime.fromisoformat(snapshot["observed_at"]),
+            )
+
+
 class Nba002MatchingTest(unittest.TestCase):
     def test_no_market(self):
         game, _ = _dec1_game_and_event()

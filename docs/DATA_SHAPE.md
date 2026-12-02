@@ -47,7 +47,7 @@ Raw API dictionaries must not cross adapter boundaries.
 - `ticker: str` — Kalshi market ticker (e.g., `KXNBAGAME-26DEC01INDCLE-IND`).
 - `team_code: str` — candidate tricode from the market ticker.
 - `yes_team_name: str` — Kalshi `yes_sub_title`.
-- `ask_cents: Decimal | None` — YES ask in `(0, 100]` cents; `None` if absent, malformed, or non-active (never fabricated as `0`).
+- `ask_cents: Decimal | None` — YES ask in `(0, 100]` cents; `None` if absent, malformed, non-active, or the source supplies a nonpositive or malformed ask size. Older replay records can omit size.
 - `observed_at: datetime` — timezone-aware observation timestamp.
 - `status: str` — Kalshi contract status (e.g., `"active"`).
 - `close_time: datetime | None` — optional Kalshi close time (not used as pregame gate).

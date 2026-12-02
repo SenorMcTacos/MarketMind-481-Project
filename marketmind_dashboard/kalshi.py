@@ -117,6 +117,17 @@ def _ask_cents(market: Mapping[str, Any], status: str) -> Decimal | None:
     """Extract executable YES ask in cents; return ``None`` if absent or non-active."""
     if status.lower() != "active":
         return None
+
+    # Older replay snapshots omit size. When it is supplied, require a positive ask size.
+    raw_size = market.get("yes_ask_size_fp")
+    if raw_size is not None:
+        try:
+            size = Decimal(str(raw_size))
+        except InvalidOperation:
+            return None
+        if not size.is_finite() or size <= 0:
+            return None
+
     dollars = market.get("yes_ask_dollars")
     if dollars is not None and not (isinstance(dollars, str) and not dollars.strip()):
         try:
@@ -158,14 +169,24 @@ def parse_event(
     sub_title = _text(event_data.get("sub_title"), "event sub_title")
 
     quotes: dict[str, Quote] = {}
+    seen_tickers: set[str] = set()
     for item in markets_raw:
-        market = _mapping(item, "kalshi market")
-        ticker = _text(market.get("ticker"), "market ticker")
-        if ticker in quotes:
+        try:
+            market = _mapping(item, "kalshi market")
+            ticker = _text(market.get("ticker"), "market ticker")
+        except DataError:
+            continue
+        if ticker in seen_tickers:
             raise DataError(f"Duplicate market ticker {ticker!r} in event {event_ticker!r}")
+        seen_tickers.add(ticker)
+        if market.get("event_ticker", event_ticker) != event_ticker:
+            continue
+        try:
+            yes_team_name = _text(market.get("yes_sub_title"), "yes_sub_title")
+            close_time = _optional_timestamp(market.get("close_time"), "close_time")
+        except DataError:
+            continue
         status = str(market.get("status") or "").strip()
-        yes_team_name = _text(market.get("yes_sub_title"), "yes_sub_title")
-        close_time = _optional_timestamp(market.get("close_time"), "close_time")
         rule = parse_winner_rule(market.get("rules_primary"))
         try:
             ask_cents = _ask_cents(market, status)
